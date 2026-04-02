@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output relative to schema; default puts files under node_modules/.prisma/client
+  output   = "../node_modules/@prisma/client/.prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum ProjectStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Year {
+  Y2024
+  Y2025
+  Y2026
+}
+
+model Faculty {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  departments Department[]
+  projects    Project[]
+  users       User[]
+}
+
+model Department {
+  id        Int      @id @default(autoincrement())
+  name      String
+  faculty   Faculty   @relation(fields: [facultyId], references: [id])
+  facultyId Int
+  projects  Project[]
+  users     User[]
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  password     String
+  role         Role      @default(STUDENT)
+  faculty      Faculty?  @relation(fields: [facultyId], references: [id])
+  facultyId    Int?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  departmentId Int?
+  projects     Project[]
+  createdAt    DateTime  @default(now())
+}
+
+model Project {
+  id           Int           @id @default(autoincrement())
+  title        String
+  abstract     String
+  supervisor   String
+  year         Year          @default(Y2026)
+  fileUrl      String
+  status       ProjectStatus @default(PENDING)
+  feedback     String?
+  student      User          @relation(fields: [studentId], references: [id])
+  studentId    Int
+  faculty      Faculty?      @relation(fields: [facultyId], references: [id])
+  facultyId    Int?
+  department   Department?   @relation(fields: [departmentId], references: [id])
+  departmentId Int?
+  createdAt    DateTime      @default(now())
+}
